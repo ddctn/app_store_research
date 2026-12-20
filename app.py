@@ -8,7 +8,7 @@ from sklearn.linear_model import LinearRegression
 from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
 
 
-# Палитра соответствует оформлению research_final.ipynb.
+# палитра
 COLORS = {
     "teal": "#4F8A83",
     "teal_dark": "#315F5B",
@@ -44,13 +44,13 @@ st.caption("Корреляционный анализ · Линейная рег
 
 @st.cache_data
 def load_data(path, modified_at):
-    # Тот же способ предобработки, что в ноутбуке.
+    # предобработка
     df = pd.read_csv(path)
     df = df.drop(columns=["Unnamed: 0"], errors="ignore")
     df = df[df["rating_count_tot"] > 0].copy()
     df["size_mb"] = df["size_bytes"] / (1024 ** 2)
 
-    # Модель обучается на всех приложениях с рейтингом.
+    # обучение модели на всех приложениях с рейтингом
     X = np.log1p(df[FEATURES])
     y = df["user_rating"]
     model = LinearRegression().fit(X, y)
@@ -66,7 +66,7 @@ def load_data(path, modified_at):
 
 
 def style_chart(fig, height=450):
-    """Общие настройки оформления всех графиков."""
+    # настройки оформления всех графиков
     fig.update_layout(
         template="plotly_white",
         paper_bgcolor=COLORS["background"],
@@ -98,7 +98,6 @@ def style_chart(fig, height=450):
 
 
 def draw_chart(fig, key):
-    # theme=None сохраняет заданную палитру Plotly.
     st.plotly_chart(fig, theme=None, use_container_width=True, key=key,
                     config={"displaylogo": False})
 
@@ -110,7 +109,7 @@ except FileNotFoundError:
     st.error("Не найден AppleStore.csv. Поместите датасет в одну папку с app.py.")
     st.stop()
 
-# Выбор жанра и признака.
+# выбор жанра и признака
 with st.sidebar:
     st.header("Фильтры")
     genres = ["Все жанры"] + sorted(apple["prime_genre"].dropna().unique().tolist())
@@ -133,7 +132,7 @@ col2.metric("Средний рейтинг", f'{filtered["user_rating"].mean():.
 col3.metric("Медианный рейтинг", f'{filtered["user_rating"].median():.2f}')
 st.divider()
 
-# 1. Диаграмма рассеяния.
+# 1. Диаграмма рассеяния
 st.subheader("Связь характеристики с рейтингом")
 st.caption("Каждая точка соответствует приложению. По оси X используется ln(1 + X).")
 
@@ -162,7 +161,7 @@ fig_scatter.add_trace(go.Scatter(
     ),
 ))
 
-# Линия тренда рассчитывается для отфильтрованной подгруппы.
+# линия тренда рассчитыавется для отфильтрованной подгруппы
 if len(plot_data) >= 2 and plot_data["x_log"].nunique() > 1:
     slope, intercept = np.polyfit(plot_data["x_log"], plot_data["user_rating"], 1)
     x_line = np.linspace(plot_data["x_log"].min(), plot_data["x_log"].max(), 200)
@@ -183,7 +182,7 @@ fig_scatter.update_layout(
 fig_scatter.update_yaxes(range=[0.8, 5.2], dtick=0.5)
 draw_chart(fig_scatter, "scatter")
 
-# 2. Тепловая карта.
+# 2. тепловая карта
 st.subheader("Матрица корреляций Спирмена")
 st.caption("Коэффициенты пересчитываются при выборе жанра. Шкала от −1 до +1 одинакова для всех подгрупп.")
 
@@ -211,7 +210,7 @@ draw_chart(fig_heatmap, "heatmap")
 if corr.isna().any().any():
     st.caption("Пустые ячейки означают, что корреляция не определена, например при постоянной цене внутри жанра.")
 
-# 3. График остатков общей модели.
+# 3. график остатков общей модели
 st.subheader("Остатки регрессионной модели")
 st.caption("Остаток = фактический рейтинг − предсказанный рейтинг.")
 
